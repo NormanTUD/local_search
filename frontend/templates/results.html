@@ -2,7 +2,7 @@
 {% block title %}{{ query }} - LocalSearch{% endblock %}
 {% block content %}
 <form action="/" method="get" class="search-box">
-    <input type="text" name="param" value="{{ query }}" autocomplete="off">
+    <input type="text" name="param" value="{{ query }}" autocomplete="off" placeholder="Search web, local files, or evaluate math...">
     <button type="submit">Suchen</button>
 </form>
 
@@ -14,7 +14,7 @@
     <a href="/?param={{ query }}&categories=science" class="filter-btn {% if current_categories == 'science' %}active{% endif %}">Wissenschaft</a>
     <a href="/?param={{ query }}&categories=it" class="filter-btn {% if current_categories == 'it' %}active{% endif %}">IT</a>
     <a href="/?param={{ query }}&categories=files" class="filter-btn {% if current_categories == 'files' %}active{% endif %}">Dateien</a>
-    <span style="border-left: 1px solid var(--border); margin: 0 5px;"></span>
+    <span style="border-left: 1px solid var(--glass-border); margin: 0 5px;"></span>
     <a href="/?param={{ query }}&time_range=day{% if current_categories %}&categories={{ current_categories }}{% endif %}" class="filter-btn {% if current_time_range == 'day' %}active{% endif %}">24h</a>
     <a href="/?param={{ query }}&time_range=week{% if current_categories %}&categories={{ current_categories }}{% endif %}" class="filter-btn {% if current_time_range == 'week' %}active{% endif %}">Woche</a>
     <a href="/?param={{ query }}&time_range=month{% if current_categories %}&categories={{ current_categories }}{% endif %}" class="filter-btn {% if current_time_range == 'month' %}active{% endif %}">Monat</a>
@@ -23,67 +23,69 @@
 
 {% if math_result %}
 <div class="math-box">
-    <h3>Mathematisches Ergebnis</h3>
+    <h3>Sympy Math Engine</h3>
 
     {% if math_result.get('error') %}
-    <div class="math-result" style="color: var(--error);">Fehler: {{ math_result.error }}</div>
+    <div class="math-result" style="color: var(--error); border-left: 3px solid var(--error);">
+        Fehler: {{ math_result.error }}
+    </div>
     {% endif %}
 
     {% if math_result.get('numerical') is not none %}
     <div class="math-result">
-        <div class="math-label">Numerisch:</div>
-        <strong>{{ math_result.numerical }}</strong>
+        <div class="math-label">Numerisch</div>
+        <strong style="color: var(--accent); font-size: 1.2em;">{{ math_result.numerical }}</strong>
     </div>
     {% endif %}
 
     {% if math_result.get('simplified') %}
     <div class="math-result">
-        <div class="math-label">Vereinfacht:</div>
+        <div class="math-label">Vereinfacht</div>
         {{ math_result.simplified }}
     </div>
     {% endif %}
 
     {% if math_result.get('solutions') %}
     <div class="math-result">
-        <div class="math-label">Loesungen:</div>
+        <div class="math-label">Loesungen (Roots)</div>
         {% for sol in math_result.solutions %}
-        <span style="margin-right: 15px;">x = {{ sol }}</span>
+        <span style="margin-right: 20px; color: var(--success); font-weight: bold;">x = {{ sol }}</span>
         {% endfor %}
     </div>
     {% endif %}
 
     {% if math_result.get('integral') %}
     <div class="math-result">
-        <div class="math-label">Integral:</div>
+        <div class="math-label">Integral</div>
         {{ math_result.integral }}
     </div>
     {% endif %}
 
     {% if math_result.get('derivative') %}
     <div class="math-result">
-        <div class="math-label">Ableitung:</div>
+        <div class="math-label">Ableitung</div>
         {{ math_result.derivative }}
     </div>
     {% endif %}
 
     {% if math_result.get('expanded') %}
     <div class="math-result">
-        <div class="math-label">Expandiert:</div>
+        <div class="math-label">Expandiert</div>
         {{ math_result.expanded }}
     </div>
     {% endif %}
 
     {% if math_result.get('factored') %}
     <div class="math-result">
-        <div class="math-label">Faktorisiert:</div>
+        <div class="math-label">Faktorisiert</div>
         {{ math_result.factored }}
     </div>
     {% endif %}
 
     {% if math_result.get('latex') %}
-    <div class="math-result">
-        <div class="math-label">LaTeX:</div>
-        <div style="font-size: 1.3em; padding: 10px;">$${{ math_result.latex }}$$</div>
+    <div class="math-result" style="background: rgba(0, 212, 255, 0.05);">
+        <div class="math-label">LaTeX Render</div>
+        <div style="font-size: 1.4em; padding: 15px 0; text-align: center;">$${{ math_result.latex }}$$</div>
     </div>
     {% endif %}
 
@@ -96,22 +98,50 @@
 {% endif %}
 
 {% if results and results.get('results') %}
-<div style="color: var(--text-secondary); font-size: 0.85em; margin-bottom: 15px;">
+<div style="color: var(--text-secondary); font-size: 0.85em; margin-bottom: 20px; padding-left: 5px;">
     {{ results.results|length }} Ergebnisse gefunden
-    {% if results.get('number_of_results') %} (ca. {{ results.number_of_results }}){% endif %}
+    {% if results.get('number_of_results') %} (ca. {{ results.number_of_results }} im Web){% endif %}
 </div>
 
 {% for item in results.results %}
-<div class="result-item">
+<div class="result-item" style="animation-delay: {{ loop.index0 * 0.05 }}s;">
     <div class="title">
-        <a href="{{ item.url }}" target="_blank">{{ item.title }}</a>
+        <a href="{{ item.url }}" {% if not item.is_local %}target="_blank"{% endif %}>{{ item.title }}</a>
+        {% if item.is_local %}
+            <span class="local-badge">LOCAL INDEX</span>
+        {% endif %}
     </div>
+    
     <div class="url">{{ item.url }}</div>
+    
     {% if item.content %}
     <div class="content">{{ item.content }}</div>
     {% endif %}
-    {% if item.get('engine') %}
-    <div style="margin-top: 5px; font-size: 0.75em; color: var(--text-secondary);">
+    
+    {% if item.is_image or item.img_src %}
+        <div style="margin-top: 10px;">
+            <a href="{{ item.url }}" {% if not item.is_local %}target="_blank"{% endif %}>
+                <img src="{{ item.url if item.is_local else item.img_src }}" class="preview-img" loading="lazy">
+            </a>
+        </div>
+    {% endif %}
+
+    {% if 'youtube.com' in item.url or 'vimeo.com' in item.url %}
+        {% set video_id = item.url.split('v=')[-1][:11] if 'youtube.com/watch' in item.url else '' %}
+        {% if video_id %}
+        <div style="margin-top: 15px;">
+            <iframe class="preview-video" height="250" src="https://www.youtube.com/embed/{{ video_id }}" frameborder="0" allowfullscreen></iframe>
+        </div>
+        {% else %}
+        <div style="margin-top: 10px; color: var(--accent); font-size: 0.85em; display: flex; align-items: center; gap: 5px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Video available at source
+        </div>
+        {% endif %}
+    {% endif %}
+
+    {% if item.get('engine') and not item.is_local %}
+    <div style="margin-top: 12px; font-size: 0.75em; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
         via {{ item.engine }}
     </div>
     {% endif %}
@@ -122,13 +152,19 @@
     {% if current_page > 1 %}
     <a href="/?param={{ query }}&page={{ current_page - 1 }}{% if current_categories %}&categories={{ current_categories }}{% endif %}{% if current_time_range %}&time_range={{ current_time_range }}{% endif %}">Zurueck</a>
     {% endif %}
-    <span style="padding: 8px 16px; color: var(--text-secondary);">Seite {{ current_page }}</span>
+    <span style="padding: 10px 20px; color: var(--accent); font-weight: 600; background: rgba(0, 212, 255, 0.1); border-radius: 8px;">Seite {{ current_page }}</span>
     <a href="/?param={{ query }}&page={{ current_page + 1 }}{% if current_categories %}&categories={{ current_categories }}{% endif %}{% if current_time_range %}&time_range={{ current_time_range }}{% endif %}">Weiter</a>
 </div>
 
 {% elif not math_result %}
-<div style="text-align: center; padding: 40px; color: var(--text-secondary);">
-    Keine Ergebnisse gefunden.
+<div class="output-box" style="text-align: center; padding: 60px 20px; display: flex; flex-direction: column; align-items: center; gap: 15px;">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <div style="color: var(--text-secondary); font-size: 1.1em;">
+        Keine Ergebnisse gefunden in Web oder Local Files.
+    </div>
 </div>
 {% endif %}
 {% endblock %}

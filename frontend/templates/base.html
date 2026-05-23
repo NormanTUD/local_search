@@ -7,367 +7,189 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <style>
+        /* Midnight Cyber & Glassmorphism Theme */
         :root {
-            --bg-primary: #0f0f1a;
-            --bg-secondary: #1a1a2e;
-            --bg-tertiary: #16213e;
-            --text-primary: #e0e0e0;
-            --text-secondary: #a0a0b0;
-            --accent: #4fc3f7;
-            --accent-hover: #81d4fa;
-            --border: #2a2a4a;
-            --success: #66bb6a;
-            --warning: #ffa726;
-            --error: #ef5350;
-            --code-bg: #1e1e3f;
+            --bg-primary: #050507;
+            --bg-secondary: rgba(20, 20, 25, 0.6);
+            --bg-tertiary: rgba(40, 40, 50, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-border-hover: rgba(0, 212, 255, 0.4);
+            --text-primary: #f0f0f0;
+            --text-secondary: #9aa0a6;
+            --accent: #00d4ff;
+            --accent-hover: #5ce1e6;
+            --success: #00e676;
+            --warning: #ffd600;
+            --error: #ff1744;
+            --code-bg: rgba(0, 0, 0, 0.5);
+            --glow: 0 0 15px rgba(0, 212, 255, 0.15);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
-            background: var(--bg-primary);
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #151520 0%, var(--bg-primary) 100%);
             color: var(--text-primary);
             min-height: 100vh;
             line-height: 1.6;
+            background-attachment: fixed;
+            overflow-x: hidden;
         }
 
-        a {
-            color: var(--accent);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
+        a { color: var(--accent); text-decoration: none; transition: 0.2s ease; }
+        a:hover { color: var(--accent-hover); text-shadow: 0 0 8px rgba(0,212,255,0.4); }
 
-        a:hover {
-            color: var(--accent-hover);
-            text-decoration: underline;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
 
         .header {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            padding: 15px 0;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 20px;
+            display: flex; align-items: center; gap: 30px; padding: 15px 0;
+            border-bottom: 1px solid var(--glass-border); margin-bottom: 30px;
         }
 
-        .header .logo {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: var(--accent);
-        }
+        .header .logo { font-size: 1.5em; font-weight: 600; color: var(--accent); letter-spacing: -0.5px; }
 
-        .header nav {
-            display: flex;
-            gap: 15px;
-        }
-
+        .header nav { display: flex; gap: 15px; }
         .header nav a {
-            color: var(--text-secondary);
-            padding: 5px 10px;
-            border-radius: 4px;
-            transition: all 0.2s;
+            color: var(--text-secondary); padding: 6px 12px; border-radius: 6px;
+            font-size: 0.9em; transition: all 0.2s; backdrop-filter: blur(4px);
+        }
+        .header nav a:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+
+        .kdb-hint {
+            background: var(--code-bg); border: 1px solid var(--glass-border);
+            border-radius: 4px; padding: 2px 6px; font-family: 'Fira Code', monospace;
+            font-size: 0.75em; color: var(--text-secondary); margin-left: 6px;
         }
 
-        .header nav a:hover {
-            color: var(--accent);
-            background: var(--bg-tertiary);
-            text-decoration: none;
+        /* Glassmorphism Forms */
+        .search-box { display: flex; gap: 15px; margin-bottom: 25px; }
+        
+        .search-box input[type="text"], .editor-area {
+            flex: 1; padding: 16px 20px;
+            background: var(--bg-secondary); backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border); border-radius: 12px;
+            color: var(--text-primary); font-size: 1.1em;
+            font-family: inherit; outline: none; transition: 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .search-box input[type="text"]:focus, .editor-area:focus {
+            border-color: var(--accent); box-shadow: var(--glow), inset 0 2px 4px rgba(0,0,0,0.2);
         }
 
-        .search-box {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
+        .search-box button, .btn {
+            padding: 12px 24px; background: var(--accent); color: #000;
+            border: none; border-radius: 10px; font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: 0.2s ease; box-shadow: var(--glow);
         }
-
-        .search-box input[type="text"] {
-            flex: 1;
-            padding: 12px 16px;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text-primary);
-            font-size: 16px;
-            font-family: inherit;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .search-box input[type="text"]:focus {
-            border-color: var(--accent);
-        }
-
-        .search-box button {
-            padding: 12px 24px;
-            background: var(--accent);
-            color: #000;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s;
-            font-family: inherit;
-        }
-
-        .search-box button:hover {
-            background: var(--accent-hover);
-        }
-
-        .filters-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 20px;
-            padding: 10px;
-            background: var(--bg-secondary);
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-
-        .filter-btn {
-            padding: 5px 12px;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-size: 12px;
-            font-family: inherit;
-            transition: all 0.2s;
-        }
-
-        .filter-btn:hover, .filter-btn.active {
-            background: var(--accent);
-            color: #000;
-            border-color: var(--accent);
-        }
-
-        .result-item {
-            padding: 15px;
-            margin-bottom: 12px;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            transition: border-color 0.2s;
-        }
-
-        .result-item:hover {
-            border-color: var(--accent);
-        }
-
-        .result-item .title {
-            font-size: 1.1em;
-            margin-bottom: 5px;
-        }
-
-        .result-item .url {
-            font-size: 0.85em;
-            color: var(--success);
-            margin-bottom: 5px;
-            word-break: break-all;
-        }
-
-        .result-item .content {
-            font-size: 0.9em;
-            color: var(--text-secondary);
-        }
-
-        .math-box {
-            padding: 20px;
-            margin-bottom: 20px;
-            background: var(--bg-secondary);
-            border: 1px solid var(--accent);
-            border-radius: 8px;
-        }
-
-        .math-box h3 {
-            color: var(--accent);
-            margin-bottom: 10px;
-        }
-
-        .math-box .math-result {
-            padding: 10px;
-            background: var(--code-bg);
-            border-radius: 4px;
-            margin-top: 10px;
-            overflow-x: auto;
-        }
-
-        .math-box .math-label {
-            font-size: 0.8em;
-            color: var(--text-secondary);
-            margin-bottom: 4px;
-        }
-
-        .plot-container {
-            text-align: center;
-            margin: 15px 0;
-        }
-
-        .plot-container img {
-            max-width: 100%;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-
-        .bang-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .bang-item {
-            padding: 8px 12px;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            font-size: 0.85em;
-        }
-
-        .bang-item code {
-            color: var(--accent);
-            font-weight: bold;
-        }
-
-        .pagination {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-
-        .pagination a {
-            padding: 8px 16px;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            color: var(--text-primary);
-        }
-
-        .pagination a:hover {
-            border-color: var(--accent);
-            text-decoration: none;
-        }
-
-        .editor-area {
-            width: 100%;
-            min-height: 200px;
-            padding: 15px;
-            background: var(--code-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text-primary);
-            font-family: inherit;
-            font-size: 14px;
-            resize: vertical;
-            outline: none;
-        }
-
-        .editor-area:focus {
-            border-color: var(--accent);
-        }
-
-        .btn {
-            padding: 8px 16px;
-            background: var(--accent);
-            color: #000;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-family: inherit;
-            font-weight: bold;
-            transition: background 0.2s;
-        }
-
-        .btn:hover {
-            background: var(--accent-hover);
+        .search-box button:hover, .btn:hover {
+            background: var(--accent-hover); transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
         }
 
         .btn-secondary {
-            background: var(--bg-tertiary);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
+            background: var(--bg-tertiary); color: var(--text-primary);
+            border: 1px solid var(--glass-border); box-shadow: none; backdrop-filter: blur(10px);
+        }
+        .btn-secondary:hover { background: var(--bg-secondary); border-color: var(--accent); color: white; }
+
+        /* Filters */
+        .filters-bar {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 25px;
+            padding: 12px; background: var(--bg-secondary); backdrop-filter: blur(10px);
+            border-radius: 12px; border: 1px solid var(--glass-border);
         }
 
-        .btn-secondary:hover {
-            border-color: var(--accent);
-            background: var(--bg-secondary);
+        .filter-btn {
+            padding: 6px 14px; background: transparent; border: 1px solid transparent;
+            border-radius: 6px; color: var(--text-secondary); cursor: pointer;
+            font-size: 13px; transition: all 0.2s;
+        }
+        .filter-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+        .filter-btn.active {
+            background: rgba(0, 212, 255, 0.1); color: var(--accent);
+            border-color: rgba(0, 212, 255, 0.3);
         }
 
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 15px;
+        /* Results & Glass Cards */
+        .result-item, .math-box, .output-box {
+            padding: 20px; margin-bottom: 16px; background: var(--bg-secondary);
+            backdrop-filter: blur(12px); border: 1px solid var(--glass-border);
+            border-radius: 12px; transition: 0.3s ease;
+        }
+        .result-item:hover {
+            border-color: var(--glass-border-hover); transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
         }
 
-        .output-box {
-            padding: 20px;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            margin-top: 15px;
-            min-height: 100px;
+        .result-item .title { font-size: 1.2em; margin-bottom: 6px; font-weight: 600; }
+        .result-item .url {
+            font-size: 0.85em; color: var(--success); margin-bottom: 10px;
+            font-family: 'Fira Code', monospace;
         }
+        .result-item .content { font-size: 0.95em; color: var(--text-secondary); line-height: 1.5; }
 
-        .tab-container {
-            display: flex;
-            gap: 0;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 20px;
+        /* Local / Media specific */
+        .local-badge {
+            background: rgba(0, 212, 255, 0.1); border: 1px solid var(--accent);
+            color: var(--accent); font-size: 0.7em; padding: 2px 6px; border-radius: 4px;
+            margin-left: 10px; vertical-align: middle; font-family: 'Fira Code', monospace;
         }
+        .preview-img { max-width: 300px; max-height: 200px; border-radius: 8px; margin-top: 12px; border: 1px solid var(--glass-border); object-fit: contain; background: rgba(0,0,0,0.3); }
+        .preview-video { width: 100%; max-width: 450px; border-radius: 8px; margin-top: 12px; border: 1px solid var(--glass-border); }
 
+        /* Math Display */
+        .math-box { border-left: 4px solid var(--accent); }
+        .math-box h3 { color: var(--accent); margin-bottom: 15px; font-weight: 600; }
+        .math-result {
+            padding: 12px 16px; background: var(--code-bg); border-radius: 8px;
+            margin-top: 10px; overflow-x: auto; font-family: 'Fira Code', monospace;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .math-label { font-size: 0.75em; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        /* Plots */
+        .plot-container { text-align: center; margin: 20px 0; background: var(--code-bg); border-radius: 12px; padding: 10px; }
+        .plot-container img { max-width: 100%; border-radius: 8px; }
+
+        /* Bangs & Utils */
+        .bang-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 15px; }
+        .bang-item {
+            padding: 10px 15px; background: var(--bg-tertiary); border: 1px solid var(--glass-border);
+            border-radius: 8px; font-size: 0.9em; transition: 0.2s; backdrop-filter: blur(4px);
+        }
+        .bang-item:hover { border-color: var(--accent); background: var(--bg-secondary); }
+        .bang-item code { color: var(--accent); font-weight: 600; font-family: 'Fira Code', monospace; background: var(--code-bg); padding: 2px 6px; border-radius: 4px; }
+
+        .pagination { display: flex; gap: 10px; justify-content: center; margin-top: 30px; }
+        .pagination a {
+            padding: 10px 20px; background: var(--bg-secondary); border: 1px solid var(--glass-border);
+            border-radius: 8px; color: var(--text-primary); backdrop-filter: blur(8px);
+        }
+        .pagination a:hover { border-color: var(--accent); color: var(--accent); }
+
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+
+        /* Tabs */
+        .tab-container { display: flex; gap: 5px; border-bottom: 1px solid var(--glass-border); margin-bottom: 25px; }
         .tab {
-            padding: 10px 20px;
-            cursor: pointer;
-            color: var(--text-secondary);
-            border-bottom: 2px solid transparent;
-            transition: all 0.2s;
+            padding: 12px 24px; cursor: pointer; color: var(--text-secondary);
+            border-bottom: 2px solid transparent; transition: all 0.2s; font-weight: 600;
         }
+        .tab:hover { color: var(--text-primary); }
+        .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
 
-        .tab:hover {
-            color: var(--text-primary);
-        }
-
-        .tab.active {
-            color: var(--accent);
-            border-bottom-color: var(--accent);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         @media (max-width: 768px) {
-            .container {
-                padding: 10px;
-            }
-            .header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            .bang-list {
-                grid-template-columns: 1fr;
-            }
+            .header { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .bang-list { grid-template-columns: 1fr; }
+            .search-box { flex-direction: column; }
         }
     </style>
 </head>
@@ -376,15 +198,32 @@
         <div class="header">
             <a href="/" class="logo">LocalSearch</a>
             <nav>
-                <a href="/">Suche</a>
-                <a href="/latex">LaTeX Editor</a>
-                <a href="/plot">Plotter</a>
-                <a href="/filters">Filter Builder</a>
+                <a href="/">Suche <span class="kdb-hint">/</span></a>
+                <a href="/latex">LaTeX Editor <span class="kdb-hint">L</span></a>
+                <a href="/plot">Plotter <span class="kdb-hint">P</span></a>
+                <a href="/filters">Filter Builder <span class="kdb-hint">F</span></a>
             </nav>
         </div>
         {% block content %}{% endblock %}
     </div>
+    
     <script>
+        // Scientist hotkeys for rapid navigation
+        document.addEventListener('keydown', (e) => {
+            // Do not trigger hotkeys if typing in an input or textarea
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            
+            if (e.key.toLowerCase() === 'l') { window.location.href = '/latex'; }
+            if (e.key.toLowerCase() === 'p') { window.location.href = '/plot'; }
+            if (e.key.toLowerCase() === 'f') { window.location.href = '/filters'; }
+            if (e.key === '/') { 
+                e.preventDefault(); 
+                const searchInput = document.querySelector('input[name="param"]');
+                if (searchInput) searchInput.focus();
+            }
+        });
+
+        // Initialize math rendering globally
         document.addEventListener("DOMContentLoaded", function() {
             renderMathInElement(document.body, {
                 delimiters: [

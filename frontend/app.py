@@ -5,6 +5,7 @@ import io
 import base64
 import urllib.parse
 import requests
+import glob
 from flask import Flask, request, jsonify, render_template, redirect, send_file
 
 # IMPORTANT: import sympy AFTER saving reference to python's re module
@@ -21,9 +22,23 @@ app = Flask(__name__)
 SEARXNG_URL = os.environ.get('SEARXNG_URL', 'http://searxng:8080')
 
 # ============================================================
+# Scientist Workstation Configuration
+# ============================================================
+# Set this to the directory you want to search locally (e.g., your papers/projects folder)
+LOCAL_SEARCH_PATH = os.path.expanduser("~/Documents")
+
+# ============================================================
 # Bang Shortcuts Configuration
 # ============================================================
 BANGS = {
+    '!paper': {
+        'name': 'ArXiv Physics', 
+        'url': 'https://arxiv.org/search/?query={query}&searchtype=all'
+    },
+    '!scholar': {
+        'name': 'Google Scholar', 
+        'url': 'https://scholar.google.com/scholar?q={query}'
+    },
     '!ekz': {
         'name': 'eBay Kleinanzeigen',
         'url': 'https://www.kleinanzeigen.de/s-{query}/k0'
@@ -153,12 +168,34 @@ FILTER_PRESETS = {
 }
 
 
+def search_local_files(query):
+    """Search for files in the LOCAL_SEARCH_PATH matching the query."""
+    results = []
+    try:
+        # Simple case-insensitive glob-based search
+        search_pattern = f"**/*{query}*"
+        files = glob.glob(os.path.join(LOCAL_SEARCH_PATH, search_pattern), recursive=True)
+        
+        for f in files[:20]: # Limit to 20 local hits for speed
+            name = os.path.basename(f)
+            is_img = any(f.lower().endswith(ext) for ext in ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'])
+            results.append({
+                'title': name,
+                'url': f"/local-file/{urllib.parse.quote(f)}",
+                'content': f"Local path: {f}",
+                'engine': 'Local Indexer',
+                'is_image': is_img,
+                'is_local': True
+            })
+    except Exception as e:
+        print(f"Local search error: {e}")
+    return results
+
+
 def detect_math_expression(query):
     """Detect if query is a math expression that should be evaluated."""
-    # Skip if query looks like a URL placeholder or contains special URL chars
     if query in ('%s', '%S') or query.startswith('%'):
         return False
-    # Skip very short or clearly non-math queries
     if len(query) < 2:
         return False
     math_patterns = [
@@ -195,7 +232,6 @@ def evaluate_math(expression):
 
         expr_clean = expression.strip()
 
-        # Safety check - don't try to parse things that are clearly not math
         if not expr_clean or expr_clean in ('%s', '%S'):
             return {'error': 'Empty or invalid expression'}
 
@@ -318,18 +354,24 @@ def generate_plot(expr, x_range=(-10, 10), num_points=500):
 
         y_vals = np.where(np.abs(y_vals) > 1000, np.nan, y_vals)
 
+        # Matplotlib theming to match Glassmorphism Midnight Cyber
         fig, ax = plt.subplots(1, 1, figsize=(10, 6))
-        ax.plot(x_vals, y_vals, 'b-', linewidth=2)
-        ax.axhline(y=0, color='k', linewidth=0.5)
-        ax.axvline(x=0, color='k', linewidth=0.5)
-        ax.grid(True, alpha=0.3)
-        ax.set_xlabel('x')
-        ax.set_ylabel('f(x)')
-        ax.set_title(f'f(x) = {sympy.latex(expr)}')
+        ax.plot(x_vals, y_vals, color='#00d4ff', linewidth=2.5) # Cyan accent
+        ax.axhline(y=0, color='#888888', linewidth=1)
+        ax.axvline(x=0, color='#888888', linewidth=1)
+        ax.grid(True, color='#ffffff', alpha=0.1)
+        ax.set_xlabel('x', color='#e0e0e0')
+        ax.set_ylabel('f(x)', color='#e0e0e0')
+        ax.set_title(f'f(x) = {sympy.latex(expr)}', color='#00d4ff')
+        
+        ax.tick_params(colors='#e0e0e0')
+        for spine in ax.spines.values():
+            spine.set_color('#333333')
 
         buf = io.BytesIO()
-        fig.savefig(buf, format='png', dpi=100, bbox_inches='tight',
-                    facecolor='#1a1a2e', edgecolor='none')
+        # Transparent background for the plot
+        fig.savefig(buf, format='png', dpi=120, bbox_inches='tight',
+                    facecolor='none', edgecolor='none', transparent=True)
         plt.close(fig)
         buf.seek(0)
         img_base64 = base64.b64encode(buf.read()).decode('utf-8')
@@ -362,6 +404,15 @@ def search_searxng(query, categories=None, time_range=None, language=None, page=
         return {'error': str(e), 'results': []}
 
 
+@app.route('/local-file/<path:filepath>')
+def serve_local_file(filepath):
+    """Serve a local file or image for preview in the UI."""
+    decoded_path = urllib.parse.unquote(filepath)
+    if os.path.exists(decoded_path):
+        return send_file(decoded_path)
+    return "File not found", 404
+
+
 @app.route('/')
 def index():
     """Main search page."""
@@ -377,7 +428,7 @@ def index():
             url = config['url'].replace('{query}', urllib.parse.quote_plus(query))
             return redirect(url)
 
-    # Check for subreddit pattern - use python_re explicitly to avoid sympy conflict
+    # Check for subreddit pattern
     if python_re.match(r'^r\/[a-zA-Z0-9_]+\/?$', param):
         return redirect(f'https://reddit.com/{param}')
 
@@ -398,9 +449,20 @@ def index():
     language = request.args.get('language', None)
     page = request.args.get('page', 1, type=int)
 
-    # Search via SearXNG
+    # 1. Search Local System
+    local_results = []
+    if page == 1 and not categories: # Only show local files on page 1 of general searches
+        local_results = search_local_files(param)
+
+    # 2. Search via SearXNG
     search_results = search_searxng(param, categories=categories,
                                      time_range=time_range, language=language, page=page)
+    
+    # 3. Merge results
+    if 'results' in search_results:
+        search_results['results'] = local_results + search_results['results']
+    else:
+        search_results['results'] = local_results
 
     return render_template('results.html',
                            query=param,
