@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ query }} - LocalSearch{% endblock %}
+{% block content %}
+<form action="/" method="get" class="search-box">
+    <input type="text" name="param" value="{{ query }}" autocomplete="off">
+    <button type="submit">Suchen</button>
+</form>
+
+<div class="filters-bar">
+    <a href="/?param={{ query }}" class="filter-btn {% if not current_categories and not current_time_range %}active{% endif %}">Alle</a>
+    <a href="/?param={{ query }}&categories=images" class="filter-btn {% if current_categories == 'images' %}active{% endif %}">Bilder</a>
+    <a href="/?param={{ query }}&categories=videos" class="filter-btn {% if current_categories == 'videos' %}active{% endif %}">Videos</a>
+    <a href="/?param={{ query }}&categories=news" class="filter-btn {% if current_categories == 'news' %}active{% endif %}">News</a>
+    <a href="/?param={{ query }}&categories=science" class="filter-btn {% if current_categories == 'science' %}active{% endif %}">Wissenschaft</a>
+    <a href="/?param={{ query }}&categories=it" class="filter-btn {% if current_categories == 'it' %}active{% endif %}">IT</a>
+    <a href="/?param={{ query }}&categories=files" class="filter-btn {% if current_categories == 'files' %}active{% endif %}">Dateien</a>
+    <span style="border-left: 1px solid var(--border); margin: 0 5px;"></span>
+    <a href="/?param={{ query }}&time_range=day{% if current_categories %}&categories={{ current_categories }}{% endif %}" class="filter-btn {% if current_time_range == 'day' %}active{% endif %}">24h</a>
+    <a href="/?param={{ query }}&time_range=week{% if current_categories %}&categories={{ current_categories }}{% endif %}" class="filter-btn {% if current_time_range == 'week' %}active{% endif %}">Woche</a>
+    <a href="/?param={{ query }}&time_range=month{% if current_categories %}&categories={{ current_categories }}{% endif %}" class="filter-btn {% if current_time_range == 'month' %}active{% endif %}">Monat</a>
+    <a href="/?param={{ query }}&time_range=year{% if current_categories %}&categories={{ current_categories }}{% endif %}" class="filter-btn {% if current_time_range == 'year' %}active{% endif %}">Jahr</a>
+</div>
+
+{% if math_result %}
+<div class="math-box">
+    <h3>Mathematisches Ergebnis</h3>
+
+    {% if math_result.get('error') %}
+    <div class="math-result" style="color: var(--error);">Fehler: {{ math_result.error }}</div>
+    {% endif %}
+
+    {% if math_result.get('numerical') is not none %}
+    <div class="math-result">
+        <div class="math-label">Numerisch:</div>
+        <strong>{{ math_result.numerical }}</strong>
+    </div>
+    {% endif %}
+
+    {% if math_result.get('simplified') %}
+    <div class="math-result">
+        <div class="math-label">Vereinfacht:</div>
+        {{ math_result.simplified }}
+    </div>
+    {% endif %}
+
+    {% if math_result.get('solutions') %}
+    <div class="math-result">
+        <div class="math-label">Loesungen:</div>
+        {% for sol in math_result.solutions %}
+        <span style="margin-right: 15px;">x = {{ sol }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if math_result.get('integral') %}
+    <div class="math-result">
+        <div class="math-label">Integral:</div>
+        {{ math_result.integral }}
+    </div>
+    {% endif %}
+
+    {% if math_result.get('derivative') %}
+    <div class="math-result">
+        <div class="math-label">Ableitung:</div>
+        {{ math_result.derivative }}
+    </div>
+    {% endif %}
+
+    {% if math_result.get('expanded') %}
+    <div class="math-result">
+        <div class="math-label">Expandiert:</div>
+        {{ math_result.expanded }}
+    </div>
+    {% endif %}
+
+    {% if math_result.get('factored') %}
+    <div class="math-result">
+        <div class="math-label">Faktorisiert:</div>
+        {{ math_result.factored }}
+    </div>
+    {% endif %}
+
+    {% if math_result.get('latex') %}
+    <div class="math-result">
+        <div class="math-label">LaTeX:</div>
+        <div style="font-size: 1.3em; padding: 10px;">$${{ math_result.latex }}$$</div>
+    </div>
+    {% endif %}
+
+    {% if math_result.get('plot') %}
+    <div class="plot-container">
+        <img src="data:image/png;base64,{{ math_result.plot }}" alt="Plot">
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if results and results.get('results') %}
+<div style="color: var(--text-secondary); font-size: 0.85em; margin-bottom: 15px;">
+    {{ results.results|length }} Ergebnisse gefunden
+    {% if results.get('number_of_results') %} (ca. {{ results.number_of_results }}){% endif %}
+</div>
+
+{% for item in results.results %}
+<div class="result-item">
+    <div class="title">
+        <a href="{{ item.url }}" target="_blank">{{ item.title }}</a>
+    </div>
+    <div class="url">{{ item.url }}</div>
+    {% if item.content %}
+    <div class="content">{{ item.content }}</div>
+    {% endif %}
+    {% if item.get('engine') %}
+    <div style="margin-top: 5px; font-size: 0.75em; color: var(--text-secondary);">
+        via {{ item.engine }}
+    </div>
+    {% endif %}
+</div>
+{% endfor %}
+
+<div class="pagination">
+    {% if current_page > 1 %}
+    <a href="/?param={{ query }}&page={{ current_page - 1 }}{% if current_categories %}&categories={{ current_categories }}{% endif %}{% if current_time_range %}&time_range={{ current_time_range }}{% endif %}">Zurueck</a>
+    {% endif %}
+    <span style="padding: 8px 16px; color: var(--text-secondary);">Seite {{ current_page }}</span>
+    <a href="/?param={{ query }}&page={{ current_page + 1 }}{% if current_categories %}&categories={{ current_categories }}{% endif %}{% if current_time_range %}&time_range={{ current_time_range }}{% endif %}">Weiter</a>
+</div>
+
+{% elif not math_result %}
+<div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+    Keine Ergebnisse gefunden.
+</div>
+{% endif %}
+{% endblock %}

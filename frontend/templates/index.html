@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}LocalSearch - Lokale Suchmaschine{% endblock %}
+{% block content %}
+<div style="text-align: center; padding: 80px 0 40px;">
+    <h1 style="font-size: 2.5em; color: var(--accent); margin-bottom: 10px;">LocalSearch</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 30px;">Lokale Metasuche mit LaTeX, Mathe & Filtern</p>
+
+    <form action="/" method="get" class="search-box" style="max-width: 700px; margin: 0 auto;">
+        <input type="text" name="param" placeholder="Suche... (nutze !bangs, Mathe, LaTeX)" autofocus autocomplete="off">
+        <button type="submit">Suchen</button>
+    </form>
+</div>
+
+<div style="max-width: 900px; margin: 0 auto;">
+    <h3 style="margin-bottom: 15px; color: var(--text-secondary);">Verfuegbare !Bangs:</h3>
+    <div class="bang-list">
+        {% for bang, config in bangs.items() %}
+        <div class="bang-item">
+            <code>{{ bang }}</code> - {{ config.name }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--text-secondary);">Mathe & LaTeX Beispiele:</h3>
+    <div class="bang-list">
+        <div class="bang-item"><code>2+2*3</code> - Berechnung</div>
+        <div class="bang-item"><code>solve(x**2 - 4)</code> - Gleichung loesen</div>
+        <div class="bang-item"><code>integrate(sin(x))</code> - Integral</div>
+        <div class="bang-item"><code>diff(x**3)</code> - Ableitung</div>
+        <div class="bang-item"><code>plot x**2 - 3*x + 1</code> - Funktion plotten</div>
+        <div class="bang-item"><code>limit(sin(x)/x, x, 0)</code> - Grenzwert</div>
+        <div class="bang-item"><code>\frac{d}{dx} x^3</code> - LaTeX</div>
+        <div class="bang-item"><code>\int_0^1 x^2 dx</code> - LaTeX Integral</div>
+    </div>
+
+    <h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--text-secondary);">Filter:</h3>
+    <div class="filters-bar">
+        {% for name, val in filters.items() %}
+        <span class="filter-btn">{{ name }}</span>
+        {% endfor %}
+    </div>
+
+    <p style="margin-top: 20px; color: var(--text-secondary); font-size: 0.85em;">
+        URL-Format: <code style="color: var(--accent);">http://localhost:1166/?param=%s</code>
+        (als Browser-Suchmaschine einrichten)
+    </p>
+</div>
+{% endblock %}

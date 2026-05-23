@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Filter Builder - LocalSearch{% endblock %}
+{% block content %}
+<h2 style="margin-bottom: 20px;">Erweiterter Filter Builder</h2>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+    <div>
+        <form id="filter-form" action="/" method="get">
+            <div style="margin-bottom: 15px;">
+                <label style="color: var(--text-secondary); font-size: 0.85em;">Suchanfrage:</label>
+                <input type="text" name="param" id="filter-query" class="editor-area" style="min-height: 50px; height: 50px; margin-top: 5px;" placeholder="Suchbegriff eingeben...">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="color: var(--text-secondary); font-size: 0.85em;">Kategorie:</label>
+                    <select name="categories" id="filter-category" class="editor-area" style="min-height: 40px; height: 40px; margin-top: 5px;">
+                        <option value="">Alle</option>
+                        <option value="general">Allgemein</option>
+                        <option value="images">Bilder</option>
+                        <option value="videos">Videos</option>
+                        <option value="news">Nachrichten</option>
+                        <option value="music">Musik</option>
+                        <option value="files">Dateien</option>
+                        <option value="it">IT</option>
+                        <option value="science">Wissenschaft</option>
+                        <option value="social media">Social Media</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="color: var(--text-secondary); font-size: 0.85em;">Zeitraum:</label>
+                    <select name="time_range" id="filter-time" class="editor-area" style="min-height: 40px; height: 40px; margin-top: 5px;">
+                        <option value="">Beliebig</option>
+                        <option value="hour">Letzte Stunde</option>
+                        <option value="day">Letzter Tag</option>
+                        <option value="week">Letzte Woche</option>
+                        <option value="month">Letzter Monat</option>
+                        <option value="year">Letztes Jahr</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="color: var(--text-secondary); font-size: 0.85em;">Sprache:</label>
+                    <select name="language" id="filter-lang" class="editor-area" style="min-height: 40px; height: 40px; margin-top: 5px;">
+                        <option value="">Alle Sprachen</option>
+                        <option value="de">Deutsch</option>
+                        <option value="en">English</option>
+                        <option value="fr">Francais</option>
+                        <option value="es">Espanol</option>
+                        <option value="it">Italiano</option>
+                        <option value="pt">Portugues</option>
+                        <option value="ru">Russkij</option>
+                        <option value="ja">Nihongo</option>
+                        <option value="zh">Zhongwen</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="color: var(--text-secondary); font-size: 0.85em;">Site-Filter:</label>
+                    <input type="text" id="filter-site" class="editor-area" style="min-height: 40px; height: 40px; margin-top: 5px;" placeholder="z.B. reddit.com">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="color: var(--text-secondary); font-size: 0.85em;">Ausschliessen (Woerter mit -):</label>
+                <input type="text" id="filter-exclude" class="editor-area" style="min-height: 40px; height: 40px; margin-top: 5px;" placeholder="z.B. pinterest spam">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="color: var(--text-secondary); font-size: 0.85em;">Exakte Phrase (in Anfuehrungszeichen):</label>
+                <input type="text" id="filter-exact" class="editor-area" style="min-height: 40px; height: 40px; margin-top: 5px;" placeholder="z.B. exact match phrase">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="color: var(--text-secondary); font-size: 0.85em;">Dateityp:</label>
+                <select id="filter-filetype" class="editor-area" style="min-height: 40px; height: 40px; margin-top: 5px;">
+                    <option value="">Alle</option>
+                    <option value="pdf">PDF</option>
+                    <option value="doc">DOC/DOCX</option>
+                    <option value="xls">XLS/XLSX</option>
+                    <option value="ppt">PPT/PPTX</option>
+                    <option value="txt">TXT</option>
+                    <option value="csv">CSV</option>
+                    <option value="zip">ZIP</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn" onclick="buildAndSearch()">Suche starten</button>
+                <button type="button" class="btn btn-secondary" onclick="buildQuery()">Query anzeigen</button>
+                <button type="button" class="btn btn-secondary" onclick="resetFilters()">Zuruecksetzen</button>
+            </div>
+        </form>
+
+        <div id="built-query" class="output-box" style="display: none; margin-top: 20px;">
+            <div class="math-label">Generierte Suchanfrage:</div>
+            <code id="query-display" style="color: var(--accent); font-size: 1.1em;"></code>
+        </div>
+    </div>
+
+    <div>
+        <h3 style="margin-bottom: 15px; color: var(--text-secondary);">Gespeicherte Filter</h3>
+        <div id="saved-filters">
+            <div class="result-item" style="cursor: pointer;" onclick="loadPreset('reddit_de', 'site:reddit.com', 'de', '', '')">
+                <div class="title">Reddit (Deutsch)</div>
+                <div class="content">Nur Reddit, nur Deutsch</div>
+            </div>
+            <div class="result-item" style="cursor: pointer;" onclick="loadPreset('stackoverflow', 'site:stackoverflow.com', 'en', '', '')">
+                <div class="title">StackOverflow</div>
+                <div class="content">Nur StackOverflow, Englisch</div>
+            </div>
+            <div class="result-item" style="cursor: pointer;" onclick="loadPreset('papers', '', 'en', 'science', '')">
+                <div class="title">Wissenschaftliche Paper</div>
+                <div class="content">Kategorie: Wissenschaft</div>
+            </div>
+            <div class="result-item" style="cursor: pointer;" onclick="loadPreset('news_de', '', 'de', 'news', 'day')">
+                <div class="title">Deutsche News (heute)</div>
+                <div class="content">News, Deutsch, letzter Tag</div>
+            </div>
+            <div class="result-item" style="cursor: pointer;" onclick="loadPreset('no_spam', '', '', '', '', 'pinterest spam ads')">
+                <div class="title">Ohne Spam</div>
+                <div class="content">Filtert Pinterest, Spam, Ads</div>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--text-secondary);">Tipps</h3>
+        <div style="font-size: 0.85em; color: var(--text-secondary); line-height: 1.8;">
+            <div><code style="color: var(--accent);">site:example.com</code> - Nur diese Seite</div>
+            <div><code style="color: var(--accent);">"exakte phrase"</code> - Exakte Uebereinstimmung</div>
+            <div><code style="color: var(--accent);">-wort</code> - Wort ausschliessen</div>
+            <div><code style="color: var(--accent);">filetype:pdf</code> - Nur PDFs</div>
+            <div><code style="color: var(--accent);">intitle:wort</code> - Im Titel</div>
+            <div><code style="color: var(--accent);">inurl:wort</code> - In der URL</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function buildQueryString() {
+    var query = document.getElementById('filter-query').value.trim();
+    var site = document.getElementById('filter-site').value.trim();
+    var exclude = document.getElementById('filter-exclude').value.trim();
+    var exact = document.getElementById('filter-exact').value.trim();
+    var filetype = document.getElementById('filter-filetype').value;
+
+    var fullQuery = '';
+
+    if (exact) {
+        fullQuery += '"' + exact + '" ';
+    }
+
+    fullQuery += query;
+
+    if (site) {
+        fullQuery += ' site:' + site;
+    }
+
+    if (filetype) {
+        fullQuery += ' filetype:' + filetype;
+    }
+
+    if (exclude) {
+        var words = exclude.split(/\s+/);
+        words.forEach(function(w) {
+            if (w) fullQuery += ' -' + w;
+        });
+    }
+
+    return fullQuery.trim();
+}
+
+function buildQuery() {
+    var q = buildQueryString();
+    var display = document.getElementById('built-query');
+    var code = document.getElementById('query-display');
+    display.style.display = 'block';
+    code.textContent = q;
+}
+
+function buildAndSearch() {
+    var q = buildQueryString();
+    var category = document.getElementById('filter-category').value;
+    var time = document.getElementById('filter-time').value;
+    var lang = document.getElementById('filter-lang').value;
+
+    var url = '/?param=' + encodeURIComponent(q);
+    if (category) url += '&categories=' + category;
+    if (time) url += '&time_range=' + time;
+    if (lang) url += '&language=' + lang;
+
+    window.location.href = url;
+}
+
+function resetFilters() {
+    document.getElementById('filter-query').value = '';
+    document.getElementById('filter-site').value = '';
+    document.getElementById('filter-exclude').value = '';
+    document.getElementById('filter-exact').value = '';
+    document.getElementById('filter-filetype').value = '';
+    document.getElementById('filter-category').value = '';
+    document.getElementById('filter-time').value = '';
+    document.getElementById('filter-lang').value = '';
+    document.getElementById('built-query').style.display = 'none';
+}
+
+function loadPreset(name, site, lang, category, time, exclude) {
+    if (site) document.getElementById('filter-site').value = site.replace('site:', '');
+    if (lang) document.getElementById('filter-lang').value = lang;
+    if (category) document.getElementById('filter-category').value = category;
+    if (time) document.getElementById('filter-time').value = time;
+    if (exclude) document.getElementById('filter-exclude').value = exclude;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Funktionsplotter - LocalSearch{% endblock %}
+{% block content %}
+<h2 style="margin-bottom: 20px;">Funktionsplotter</h2>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div>
+        <label style="color: var(--text-secondary); font-size: 0.85em;">Funktion f(x):</label>
+        <input type="text" id="plot-expr" class="editor-area" style="min-height: 50px; height: 50px; margin-top: 5px;" placeholder="z.B. x**2 - 3*x + 1, sin(x)/x, exp(-x**2)" value="x**3 - 3*x">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px;">
+            <div>
+                <label style="color: var(--text-secondary); font-size: 0.85em;">x min:</label>
+                <input type="number" id="plot-xmin" class="editor-area" style="min-height: 40px; height: 40px; margin-top: 5px;" value="-10">
+            </div>
+            <div>
+                <label style="color: var(--text-secondary); font-size: 0.85em;">x max:</label>
+                <input type="number" id="plot-xmax" class="editor-area" style="min-height: 40px; height: 40px; margin-top: 5px;" value="10">
+            </div>
+        </div>
+
+        <div style="margin-top: 15px; display: flex; gap: 10px;">
+            <button class="btn" onclick="generatePlot()">Plotten</button>
+            <button class="btn btn-secondary" onclick="addFunction()">+ Funktion hinzufuegen</button>
+        </div>
+
+        <div id="extra-functions" style="margin-top: 15px;"></div>
+
+        <div style="margin-top: 20px;">
+            <h3 style="margin-bottom: 10px; color: var(--text-secondary);">Schnellauswahl:</h3>
+            <div class="toolbar">
+                <button class="btn btn-secondary" onclick="setPlot('sin(x)')">sin(x)</button>
+                <button class="btn btn-secondary" onclick="setPlot('cos(x)')">cos(x)</button>
+                <button class="btn btn-secondary" onclick="setPlot('tan(x)')">tan(x)</button>
+                <button class="btn btn-secondary" onclick="setPlot('exp(x)')">e^x</button>
+                <button class="btn btn-secondary" onclick="setPlot('log(x)')">ln(x)</button>
+                <button class="btn btn-secondary" onclick="setPlot('x**2')">x^2</button>
+                <button class="btn btn-secondary" onclick="setPlot('x**3 - x')">x^3-x</button>
+                <button class="btn btn-secondary" onclick="setPlot('1/x')">1/x</button>
+                <button class="btn btn-secondary" onclick="setPlot('sqrt(x)')">sqrt(x)</button>
+                <button class="btn btn-secondary" onclick="setPlot('abs(x)')">|x|</button>
+                <button class="btn btn-secondary" onclick="setPlot('sin(x)/x')">sinc(x)</button>
+                <button class="btn btn-secondary" onclick="setPlot('exp(-x**2)')">Gauss</button>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div id="plot-output" class="output-box" style="min-height: 400px; display: flex; align-items: center; justify-content: center;">
+            <span style="color: var(--text-secondary);">Klicke "Plotten" um den Graph zu erzeugen</span>
+        </div>
+        <div id="plot-latex" style="text-align: center; margin-top: 10px; font-size: 1.2em;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var funcCount = 0;
+
+function setPlot(expr) {
+    document.getElementById('plot-expr').value = expr;
+    generatePlot();
+}
+
+function addFunction() {
+    funcCount++;
+    var div = document.getElementById('extra-functions');
+    var newInput = document.createElement('div');
+    newInput.style.marginTop = '10px';
+    newInput.innerHTML = '<label style="color: var(--text-secondary); font-size: 0.85em;">Funktion g' + funcCount + '(x):</label>' +
+        '<input type="text" class="editor-area extra-func" style="min-height: 40px; height: 40px; margin-top: 5px;" placeholder="Weitere Funktion...">';
+    div.appendChild(newInput);
+}
+
+function generatePlot() {
+    var expr = document.getElementById('plot-expr').value;
+    var xmin = parseFloat(document.getElementById('plot-xmin').value) || -10;
+    var xmax = parseFloat(document.getElementById('plot-xmax').value) || 10;
+    var output = document.getElementById('plot-output');
+    var latexDiv = document.getElementById('plot-latex');
+
+    output.innerHTML = '<span style="color: var(--text-secondary);">Generiere Plot...</span>';
+
+    fetch('/api/plot', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            expression: expr,
+            x_min: xmin,
+            x_max: xmax
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            output.innerHTML = '<span style="color: var(--error);">Fehler: ' + data.error + '</span>';
+            return;
+        }
+        if (data.plot) {
+            output.innerHTML = '<img src="data:image/png;base64,' + data.plot + '" style="max-width: 100%; border-radius: 8px;">';
+        }
+        if (data.latex) {
+            latexDiv.innerHTML = '$$f(x) = ' + data.latex + '$$';
+            renderMathInElement(latexDiv, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });
+        }
+    })
+    .catch(e => {
+        output.innerHTML = '<span style="color: var(--error);">Netzwerkfehler: ' + e.message + '</span>';
+    });
+}
+</script>
+{% endblock %}
